@@ -18,7 +18,15 @@ TOOLS = {
 
 
 def analysis(df, tool, out):
-    d = df.copy().sort_values(["symbol", "trade_date"])
+    d = df.copy()
+    if "trade_date" not in d and {"period", "timestamp", "adjust"} <= set(d):
+        if not d.period.eq("1d").all() or d.adjust.nunique(dropna=False) != 1:
+            raise ValueError("DataHub CSV requires daily bars with one adjustment")
+        stamps = pd.to_datetime(d.timestamp, unit="ms", utc=True)
+        us = d.symbol.str.endswith(".US", na=False)
+        for mask, zone in [(us, "America/New_York"), (~us, "Asia/Shanghai")]:
+            d.loc[mask, "trade_date"] = stamps[mask].dt.tz_convert(zone).dt.strftime("%Y-%m-%d")
+    d = d.sort_values(["symbol", "trade_date"])
     for k in ["close", "volume"]:
         d[k] = pd.to_numeric(d[k], errors="coerce")
     if tool == "quality":

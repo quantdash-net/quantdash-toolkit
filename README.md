@@ -1,6 +1,6 @@
 # QuantDash Toolkit · 十个研究工具
 
-<!-- profile-summary: 筛选盘前标的、计算指标、生成热力图和回测结果 -->
+<!-- profile-summary: 支持 DataHub 日线报告、盘前筛选、热力图和均线回测 -->
 <!-- 项目功能变更时，同步核对并更新上方的主页简介。 -->
 
 Python 3.11+。在仓库根目录运行，无 Key 先使用五个虚构标的和 21 行/标的模拟日线。模拟数据仅用于验证运算，交易日和收益没有市场含义。
@@ -31,3 +31,14 @@ python -m unittest
 [申请 Key](https://quantdash.net/auth/register/?utm_source=github&utm_campaign=toolkit) · [下载与数据库](https://github.com/quantdash-net/quantdash-datahub) · [行情提醒](https://github.com/quantdash-net/quantdash-alerts) · [AI Skills](https://github.com/quantdash-net/quantdash-skills)
 
 [浏览 QuantDash 全部项目](PROJECTS.md)
+
+## 从 DataHub 生成报告
+
+把路径替换为 DataHub 导出的单一复权口径日线文件。工具按交易所时区转换毫秒时间戳。请分开导出分钟线和不同复权口径。
+
+```sh
+python toolkit.py quality --csv ../quantdash-datahub/outputs/live/bars.csv
+python toolkit.py report --csv ../quantdash-datahub/outputs/live/bars.csv
+```
+
+查看 `outputs/local/report.csv`。5 个交易日可算 MA5，量比需要前 5 日另加当天，MA20 至少需要 20 日。历史不足时相应列留空。
